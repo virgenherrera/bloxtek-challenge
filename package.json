@@ -1,0 +1,49 @@
+{
+  "name": "nest-base-monorepo",
+  "version": "1.11.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "scripts": {
+    "test:ci": "pnpm run test:static && pnpm -r --workspace-concurrency=1 --filter \"./apps/*\" --if-present test:ci",
+    "test:static": "pnpm run securityCheck && pnpm run eslintCheck && pnpm run prettierCheck",
+    "dev": "pnpm --filter ./apps/api --filter ./apps/web -r --parallel dev",
+    "dev:api": "pnpm -C apps/api dev",
+    "dev:web": "pnpm -C apps/web dev",
+    "build:packages": "pnpm -r --filter \"./packages/*\" build",
+    "test:e2e:web": "pnpm -C apps/e2e test",
+    "test:e2e:web:smoke": "pnpm -C apps/e2e test:smoke",
+    "test:e2e:web:regression": "pnpm -C apps/e2e test:regression",
+    "build": "pnpm -r --filter \"./apps/*\" --if-present build",
+    "securityCheck": "pnpm audit --audit-level high",
+    "eslintCheck": "eslint '{apps,packages}/**/*.{ts,tsx}'",
+    "prettierCheck": "prettier --check '{apps,packages}/**/*.{ts,tsx,js,json,md,css,scss}'",
+    "prettierWrite": "prettier --write '{apps,packages}/**/*.{ts,tsx,js,json,md,css,scss}'",
+    "prepare": "husky",
+    "lintStaged": "lint-staged",
+    "cleanup": "rimraf api-docs/ coverage/ dist/ apps/web/.next/ apps/web/out/",
+    "bumpDependencies": "pnpm -r --filter \"./apps/*\" bumpDependencies"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "^15.5.9",
+    "@eslint/eslintrc": "^3.3.3",
+    "@eslint/js": "^9.39.2",
+    "eslint": "^9.39.2",
+    "eslint-config-next": "^15.5.9",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^17.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "prettier": "^3.8.1",
+    "rimraf": "^6.1.2",
+    "typescript-eslint": "^8.53.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "lodash@>=4.0.0 <=4.17.22": ">=4.17.23"
+    }
+  }
+}

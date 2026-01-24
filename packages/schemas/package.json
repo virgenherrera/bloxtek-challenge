@@ -1,0 +1,30 @@
+{
+  "name": "@packages/schemas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "scripts": {
+    "test:ci": "pnpm run test:static && pnpm run build:check",
+    "test:static": "pnpm run securityCheck && pnpm -w run eslintCheck && pnpm -w run prettierCheck",
+    "build:check": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "securityCheck": "pnpm -w run securityCheck",
+    "bumpDependencies": "pnpm dlx npm-check-updates"
+  },
+  "dependencies": {
+    "@packages/constants": "workspace:*",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10"
+  }
+}

@@ -1,0 +1,83 @@
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
+
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Detect Changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+            web:
+              - 'apps/web/**'
+            e2e:
+              - 'apps/e2e/**'
+            packages:
+              - 'packages/**'
+            tooling:
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig.base.json'
+              - 'eslint.config.mjs'
+              - '.lintstagedrc.json'
+              - '.prettierignore'
+              - '.github/workflows/**'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10.28.1"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.12.0"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: (Test:) static
+        if: steps.changes.outputs.api == 'true' || steps.changes.outputs.web == 'true' || steps.changes.outputs.e2e == 'true' || steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        run: pnpm run test:static
+
+      - name: (Test:) packages
+        if: steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        timeout-minutes: 15
+        run: pnpm -r --filter "./packages/*" test:ci
+
+      - name: (Test:) API
+        if: steps.changes.outputs.api == 'true' || steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        timeout-minutes: 15
+        run: pnpm -C apps/api run test:ci
+
+      - name: (Test:) Web
+        if: steps.changes.outputs.web == 'true' || steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        timeout-minutes: 15
+        run: pnpm -C apps/web run test:ci
+
+      - name: Install Playwright browsers
+        if: steps.changes.outputs.e2e == 'true' || steps.changes.outputs.api == 'true' || steps.changes.outputs.web == 'true' || steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        run: pnpm -C apps/e2e exec playwright install --with-deps
+
+      - name: (Test:) e2e web
+        if: steps.changes.outputs.e2e == 'true' || steps.changes.outputs.api == 'true' || steps.changes.outputs.web == 'true' || steps.changes.outputs.packages == 'true' || steps.changes.outputs.tooling == 'true'
+        timeout-minutes: 15
+        run: pnpm -C apps/e2e run test:ci

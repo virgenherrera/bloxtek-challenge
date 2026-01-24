@@ -1,0 +1,29 @@
+{
+  "name": "@apps/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:ci": "pnpm -w run build:packages && pnpm -C ../api run build:app && pnpm -C ../web run build && pnpm run test:static && playwright test",
+    "test:static": "pnpm run securityCheck && pnpm -w run eslintCheck && pnpm -w run prettierCheck",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:headed:chrome": "playwright test --project=chrome --headed",
+    "test:headed:edge": "playwright test --project=edge --headed",
+    "test:headed:firefox": "playwright test --project=firefox --headed",
+    "build": "tsc -p tsconfig.json --noEmit",
+    "securityCheck": "pnpm -w run securityCheck",
+    "bumpDependencies": "pnpm dlx npm-check-updates"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@packages/constants": "workspace:*",
+    "@packages/schemas": "workspace:*",
+    "dotenv": "^17.2.3",
+    "dotenv-expand": "^12.0.2",
+    "@types/node": "^25.0.10",
+    "typescript": "^5.9.3",
+    "zod": "^4.3.6"
+  }
+}
