@@ -20,4 +20,11 @@ describe('HealthCard', () => {
     expect(screen.getByTestId('health-meta')).toHaveTextContent('api@1.0.0');
     expect(screen.getByTestId('health-uptime')).toHaveTextContent('1s');
   });
+
+  it('falls back when metadata is missing', () => {
+    render(<HealthCard health={{ status: 'OK' }} />);
+
+    expect(screen.getByTestId('health-meta')).toHaveTextContent('n/a');
+    expect(screen.getByTestId('health-uptime')).toHaveTextContent('n/a');
+  });
 });

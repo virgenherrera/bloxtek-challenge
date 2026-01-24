@@ -50,4 +50,18 @@ describe('HealthView', () => {
     // Assert
     expect(screen.getByTestId('health-status')).toHaveTextContent('OK');
   });
+
+  it('renders fallback when no data is returned', () => {
+    useHealthMock.mockReturnValue({
+      data: null,
+      error: null,
+      loading: false,
+    });
+
+    render(<HealthView />);
+
+    expect(screen.getByTestId('health-error')).toHaveTextContent(
+      'No health data',
+    );
+  });
 });

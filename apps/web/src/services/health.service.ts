@@ -1,4 +1,5 @@
 import { HealthResponseSchema } from '../lib/health.schema';
+import { getPublicConfig } from '../lib/app-config';
 
 export type HealthServiceDeps = {
   fetchFn?: typeof fetch;
@@ -43,11 +44,5 @@ export class HealthService {
 }
 
 export const getApiBaseUrlFromEnv = () => {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-  if (!apiBaseUrl) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL is required');
-  }
-
-  return apiBaseUrl;
+  return getPublicConfig().apiBaseUrl;
 };

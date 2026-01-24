@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+import {
+  AuthLoginRequestSchema,
+  AuthResponseSchema,
+  type AuthLoginRequest,
+  type AuthResponse,
+} from '@packages/schemas';
+import { z } from 'zod';
+import { AUTH_COOKIE_NAME } from '../../../../lib/auth.constants';
+import { getServerConfig } from '../../../../lib/app-config';
+
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+  const payload = (AuthLoginRequestSchema as z.ZodType<AuthLoginRequest>).parse(
+    body,
+  );
+  const { apiBaseUrl } = getServerConfig();
+
+  const response = await fetch(new URL('/api/auth/login', apiBaseUrl).href, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const json = await response.json();
+
+  if (!response.ok) {
+    return NextResponse.json(json, { status: response.status });
+  }
+
+  const parsed = (AuthResponseSchema as z.ZodType<AuthResponse>).parse(json);
+  const nextResponse = NextResponse.json(parsed);
+  nextResponse.cookies.set(AUTH_COOKIE_NAME, parsed.accessToken, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  });
+
+  return nextResponse;
+}

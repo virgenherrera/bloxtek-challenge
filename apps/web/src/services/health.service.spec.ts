@@ -51,6 +51,12 @@ describe('HealthService', () => {
     await expect(resultPromise).rejects.toThrow('Health request failed: 500');
   });
 
+  it('throws when api base url is missing', () => {
+    expect(() => new HealthService('', {})).toThrow(
+      'NEXT_PUBLIC_API_BASE_URL is required',
+    );
+  });
+
   it('throws when schema validation fails', async () => {
     // Arrange
     const mockFetch = vi
