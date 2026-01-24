@@ -1,0 +1,93 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api-migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: ci
+    command: pnpm -C apps/api exec prisma migrate deploy
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV}
+      APP_PORT: ${APP_PORT}
+      APP_HOSTNAME: 0.0.0.0
+      APP_LOG_LEVELS: ${APP_LOG_LEVELS}
+      APP_ENABLE_CORS: ${APP_ENABLE_CORS}
+      APP_ENABLE_HELMET: ${APP_ENABLE_HELMET}
+      APP_ENABLE_COMPRESSION: ${APP_ENABLE_COMPRESSION}
+      APP_ENABLE_SWAGGER: ${APP_ENABLE_SWAGGER}
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      BCRYPT_SALT_ROUNDS: ${BCRYPT_SALT_ROUNDS}
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: prod
+    depends_on:
+      api-migrate:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV}
+      APP_PORT: ${APP_PORT}
+      APP_HOSTNAME: 0.0.0.0
+      APP_LOG_LEVELS: ${APP_LOG_LEVELS}
+      APP_ENABLE_CORS: ${APP_ENABLE_CORS}
+      APP_ENABLE_HELMET: ${APP_ENABLE_HELMET}
+      APP_ENABLE_COMPRESSION: ${APP_ENABLE_COMPRESSION}
+      APP_ENABLE_SWAGGER: ${APP_ENABLE_SWAGGER}
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      BCRYPT_SALT_ROUNDS: ${BCRYPT_SALT_ROUNDS}
+    ports:
+      - "${API_PORT}:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: prod
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+    depends_on:
+      - api
+    environment:
+      API_BASE_URL: http://api:3001
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+    ports:
+      - "${WEB_PORT}:3002"
+
+  e2e:
+    build:
+      context: .
+      dockerfile: apps/e2e/Dockerfile
+    depends_on:
+      - web
+    environment:
+      E2E_TARGET: docker
+      API_BASE_URL: http://api:3001
+      WEB_BASE_URL: http://web:3002
+    command: >
+      bash -lc "until curl -fsS ${API_BASE_URL}/api/health > /dev/null; do sleep 2; done;
+      until curl -fsS ${WEB_BASE_URL}/login > /dev/null; do sleep 2; done;
+      pnpm -C apps/e2e exec playwright test"
+    restart: "no"

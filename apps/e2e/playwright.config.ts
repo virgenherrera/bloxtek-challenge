@@ -12,6 +12,7 @@ if (existsSync(ROOT_ENV_PATH)) {
 }
 
 const webUrl = process.env.WEB_BASE_URL;
+const useDocker = process.env.E2E_TARGET === 'docker';
 const apiPort = Number(process.env.API_PORT);
 const webPort = Number(process.env.WEB_PORT);
 
@@ -19,12 +20,14 @@ if (!webUrl) {
   throw new Error('WEB_BASE_URL is required');
 }
 
-if (!Number.isInteger(apiPort) || apiPort <= 0) {
-  throw new Error('API_PORT is required');
-}
+if (!useDocker) {
+  if (!Number.isInteger(apiPort) || apiPort <= 0) {
+    throw new Error('API_PORT is required');
+  }
 
-if (!Number.isInteger(webPort) || webPort <= 0) {
-  throw new Error('WEB_PORT is required');
+  if (!Number.isInteger(webPort) || webPort <= 0) {
+    throw new Error('WEB_PORT is required');
+  }
 }
 
 export default defineConfig({
@@ -33,22 +36,24 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
-  webServer: [
-    {
-      command: 'exec pnpm start:prod',
-      cwd: '../api',
-      port: apiPort,
-      reuseExistingServer: false,
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
-    },
-    {
-      command: 'exec pnpm start:prod',
-      cwd: '../web',
-      port: webPort,
-      reuseExistingServer: false,
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
-    },
-  ],
+  webServer: useDocker
+    ? undefined
+    : [
+        {
+          command: 'exec pnpm start:prod',
+          cwd: '../api',
+          port: apiPort,
+          reuseExistingServer: false,
+          gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+        },
+        {
+          command: 'exec pnpm start:prod',
+          cwd: '../web',
+          port: webPort,
+          reuseExistingServer: false,
+          gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+        },
+      ],
   outputDir: '../../coverage/e2e/test-results',
   use: {
     baseURL: webUrl,
