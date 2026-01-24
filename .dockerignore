@@ -1,0 +1,16 @@
+.git
+.DS_Store
+node_modules
+coverage
+dist
+apps/api/dist
+apps/api/node_modules
+apps/web/.next
+apps/web/out
+apps/web/node_modules
+apps/e2e/node_modules
+packages/*/dist
+packages/*/node_modules
+.env
+logactions.txt
+AGENTS.md
