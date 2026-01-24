@@ -5,17 +5,21 @@ import { createZodValidationPipe, ZodSerializerInterceptor } from 'nestjs-zod';
 import { AppConfigModule } from './app/imports';
 import { HealthController } from './app/controllers';
 import { HttpErrorFilter } from './app/filters/http-exception.filter';
-import { AppConfig } from './config';
+import { AuthConfig, AppConfig, DatabaseConfig } from './config';
+import { AuthModule } from './app/modules/auth/auth.module';
+import { PrismaModule } from './app/modules/prisma/prisma.module';
 
 @Module({
   controllers: [HealthController],
   imports: [
     AppConfigModule.forRoot({
       cache: false,
-      configClasses: [AppConfig],
+      configClasses: [AppConfig, AuthConfig, DatabaseConfig],
       expandVariables: true,
       isGlobal: true,
     }),
+    PrismaModule,
+    AuthModule,
   ],
   providers: [
     {
