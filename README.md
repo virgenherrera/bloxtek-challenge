@@ -7,6 +7,13 @@ Quick navigation:
 - Apps: [apps/README.md](apps/README.md)
 - Packages: [packages/README.md](packages/README.md)
 - API docs artifact: [api-docs/open-api.json](api-docs/open-api.json)
+- Code challenge response: [Bloxtek Technical Test PDF](docs/PruebaTecnicaDesarrolladores.pdf)
+
+## Bloxtek code challenge response
+
+This project is my response to the Bloxtek code challenge. The original PDF is included here:
+
+- [Bloxtek Technical Test PDF](docs/PruebaTecnicaDesarrolladores.pdf)
 
 ## Why this template
 
