@@ -16,7 +16,7 @@ export class HealthPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/');
+    await this.page.goto('/dashboard');
   }
 
   async expectHealthy(): Promise<void> {

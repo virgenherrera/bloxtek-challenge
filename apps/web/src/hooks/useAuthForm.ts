@@ -30,7 +30,11 @@ export const useAuthForm = (mode: AuthMode) => {
 
     const schema =
       mode === 'login' ? AuthLoginRequestSchema : AuthRegisterRequestSchema;
-    const result = (schema as z.ZodTypeAny).safeParse(values);
+    const payload =
+      mode === 'login'
+        ? { email: values.email, password: values.password }
+        : { email: values.email, password: values.password, name: values.name };
+    const result = (schema as z.ZodTypeAny).safeParse(payload);
 
     if (!result.success) {
       const flattened = result.error.flatten().fieldErrors as Record<

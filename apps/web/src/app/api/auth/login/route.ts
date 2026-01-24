@@ -8,6 +8,7 @@ import {
 } from '@packages/schemas';
 import { z } from 'zod';
 import { AUTH_COOKIE_NAME } from '../../../../lib/auth.constants';
+import { resolveCookieSecure } from '../../../../lib/auth-cookies';
 import { getServerConfig } from '../../../../lib/app-config';
 
 export async function POST(request: NextRequest) {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
   nextResponse.cookies.set(AUTH_COOKIE_NAME, parsed.accessToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: resolveCookieSecure(request),
     path: '/',
   });
 

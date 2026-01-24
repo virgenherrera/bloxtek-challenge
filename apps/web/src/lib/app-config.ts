@@ -24,7 +24,9 @@ export const getPublicConfig = () => {
     return cachedPublicConfig;
   }
 
-  const result = PublicConfigSchema.safeParse(process.env);
+  const result = PublicConfigSchema.safeParse({
+    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+  });
 
   if (!result.success) {
     throw new Error(
@@ -44,7 +46,9 @@ export const getServerConfig = () => {
     return cachedServerConfig;
   }
 
-  const result = ServerConfigSchema.safeParse(process.env);
+  const result = ServerConfigSchema.safeParse({
+    API_BASE_URL: process.env.API_BASE_URL,
+  });
 
   if (!result.success) {
     throw new Error(
