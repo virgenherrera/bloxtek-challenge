@@ -41,7 +41,7 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/constants/package.json packages/constants/package.json
 COPY packages/schemas/package.json packages/schemas/package.json
 
-RUN pnpm install --frozen-lockfile --prod
+RUN HUSKY=0 pnpm install --frozen-lockfile --prod
 
 COPY --from=ci /repo/packages/constants/dist /repo/packages/constants/dist
 COPY --from=ci /repo/packages/schemas/dist /repo/packages/schemas/dist
