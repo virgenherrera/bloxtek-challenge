@@ -65,6 +65,12 @@ Ensure Docker is running. The production compose flow runs Prisma migrations bef
 pnpm run run:prod
 ```
 
+Tail logs (optional):
+
+```bash
+docker-compose logs -f
+```
+
 Stop and clean up containers:
 
 ```bash
