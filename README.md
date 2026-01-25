@@ -68,13 +68,13 @@ pnpm run run:prod
 Tail logs (optional):
 
 ```bash
-docker-compose logs -f
+docker compose logs -f
 ```
 
 Stop and clean up containers:
 
 ```bash
-docker-compose down --remove-orphans
+docker compose down --remove-orphans
 ```
 
 ## Docker (CI)
@@ -82,8 +82,8 @@ docker-compose down --remove-orphans
 Run API + Web CI in containers:
 
 ```bash
-docker-compose -f docker-compose.ci.yml up --build --abort-on-container-exit
-docker-compose -f docker-compose.ci.yml down --remove-orphans
+docker compose -f docker-compose.ci.yml up --build --abort-on-container-exit
+docker compose -f docker-compose.ci.yml down --remove-orphans
 ```
 
 ## Docker (E2E)
@@ -91,9 +91,11 @@ docker-compose -f docker-compose.ci.yml down --remove-orphans
 Run Playwright against production containers:
 
 ```bash
-docker-compose -f docker-compose.e2e.yml up --build --abort-on-container-exit
-docker-compose -f docker-compose.e2e.yml down --remove-orphans
+docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit
+docker compose -f docker-compose.e2e.yml down --remove-orphans
 ```
+
+If your Docker install uses the legacy `docker-compose` binary, replace `docker compose` with `docker-compose`.
 
 ## Key scripts (root)
 
