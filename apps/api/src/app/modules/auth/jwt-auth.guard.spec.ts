@@ -36,6 +36,18 @@ describe('UT:JwtAuthGuard', () => {
     );
   });
 
+  it('should reject wrong auth scheme', async () => {
+    await expect(
+      guard.canActivate(makeContext({ authorization: 'Basic abc123' })),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('should reject bearer scheme without token', async () => {
+    await expect(
+      guard.canActivate(makeContext({ authorization: 'Bearer' })),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
   it('should reject invalid token', async () => {
     jwtService.verifyAsync.mockRejectedValue(new Error('invalid'));
 

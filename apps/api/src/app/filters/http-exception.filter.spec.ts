@@ -144,6 +144,24 @@ describe(`UT:${HttpErrorFilter.name}`, () => {
     );
   });
 
+  it('Should format object responses with string message.', () => {
+    const filter = new HttpErrorFilter();
+    const { host, response } = createHostWithoutRequestId();
+
+    filter.catch(
+      new HttpException({ message: 'Plain error' }, HttpStatus.BAD_REQUEST),
+      host,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'BAD_REQUEST',
+        message: ['Plain error'],
+      }),
+    );
+  });
+
   it('Should fall back when HttpException response has no message.', () => {
     const filter = new HttpErrorFilter();
     const { host, response } = createHost();
@@ -168,6 +186,40 @@ describe(`UT:${HttpErrorFilter.name}`, () => {
     expect(response.json).toHaveBeenCalledWith(
       expect.objectContaining({
         error: 'Error',
+      }),
+    );
+  });
+
+  it('Should handle string exceptions with a 500 response.', () => {
+    const filter = new HttpErrorFilter();
+    const { host, response } = createHostWithoutRequestId();
+
+    filter.catch('boom', host);
+
+    expect(response.status).toHaveBeenCalledWith(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'INTERNAL_SERVER_ERROR',
+        message: ['Internal server error'],
+      }),
+    );
+  });
+
+  it('Should handle non-error exceptions with a 500 response.', () => {
+    const filter = new HttpErrorFilter();
+    const { host, response } = createHostWithoutRequestId();
+
+    filter.catch({ reason: 'oops' }, host);
+
+    expect(response.status).toHaveBeenCalledWith(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'INTERNAL_SERVER_ERROR',
+        message: ['Internal server error'],
       }),
     );
   });

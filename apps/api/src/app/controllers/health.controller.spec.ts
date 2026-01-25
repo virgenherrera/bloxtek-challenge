@@ -60,4 +60,26 @@ describe(`UT:${HealthController.name}`, () => {
       uptime: expect.stringMatching(/.{1,}/),
     });
   });
+
+  it('Should include app metadata when requested only.', async () => {
+    const queryParams: HealthQueryDto = {
+      appMeta: true,
+    };
+
+    await expect(controller.getHealth(queryParams)).resolves.toMatchObject({
+      appMeta: expect.stringMatching(/^(@[\w-]+\/)?[\w-]+@(\d+\.\d+\.\d+)$/),
+      status: 'OK',
+    });
+  });
+
+  it('Should include uptime when requested only.', async () => {
+    const queryParams: HealthQueryDto = {
+      uptime: true,
+    };
+
+    await expect(controller.getHealth(queryParams)).resolves.toMatchObject({
+      status: 'OK',
+      uptime: expect.stringMatching(/.{1,}/),
+    });
+  });
 });

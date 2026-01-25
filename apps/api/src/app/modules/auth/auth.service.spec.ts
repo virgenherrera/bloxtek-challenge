@@ -93,6 +93,21 @@ describe('UT:AuthService', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
+  it('should reject wrong password on login', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      email: 'test@example.com',
+      name: 'Test User',
+      passwordHash: 'hash',
+      createdAt: new Date('2026-01-24T00:00:00.000Z'),
+    });
+    jest.spyOn(bcrypt, 'compare').mockResolvedValue(false);
+
+    await expect(
+      service.login({ email: 'test@example.com', password: 'P@ssw0rd!' }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
   it('should return user profile for me', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'user-1',

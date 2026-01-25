@@ -61,4 +61,30 @@ describe('UT:AuthController', () => {
     expect(authService.getMe).toHaveBeenCalledWith('1');
     expect(response.user.id).toBe('1');
   });
+
+  it('should handle missing user payload on me', async () => {
+    authService.getMe.mockResolvedValue({
+      id: 'fallback',
+      email: 'fallback@test.com',
+      name: 'Fallback',
+      createdAt: '',
+    });
+
+    await controller.me({} as never);
+
+    expect(authService.getMe).toHaveBeenCalledWith('');
+  });
+
+  it('should handle user payload without sub on me', async () => {
+    authService.getMe.mockResolvedValue({
+      id: 'fallback-2',
+      email: 'fallback2@test.com',
+      name: 'Fallback Two',
+      createdAt: '',
+    });
+
+    await controller.me({ user: { email: 'fallback2@test.com' } } as never);
+
+    expect(authService.getMe).toHaveBeenCalledWith('');
+  });
 });
