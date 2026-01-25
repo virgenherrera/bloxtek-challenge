@@ -57,6 +57,38 @@ pnpm dev:api
 pnpm dev:web
 ```
 
+## Docker (production)
+
+Ensure Docker is running. The production compose flow runs Prisma migrations before the API starts.
+
+```bash
+pnpm run run:prod
+```
+
+Stop and clean up containers:
+
+```bash
+docker-compose down --remove-orphans
+```
+
+## Docker (CI)
+
+Run API + Web CI in containers:
+
+```bash
+docker-compose -f docker-compose.ci.yml up --build --abort-on-container-exit
+docker-compose -f docker-compose.ci.yml down --remove-orphans
+```
+
+## Docker (E2E)
+
+Run Playwright against production containers:
+
+```bash
+docker-compose -f docker-compose.e2e.yml up --build --abort-on-container-exit
+docker-compose -f docker-compose.e2e.yml down --remove-orphans
+```
+
 ## Key scripts (root)
 
 - Static checks (security + eslint + prettier):
@@ -161,6 +193,9 @@ All apps read environment variables from the repo root `.env`. This keeps ports 
   - `API_BASE_URL` for server-side consumers
   - `WEB_BASE_URL` for Playwright baseURL
   - `NEXT_PUBLIC_API_BASE_URL` for the browser
+  - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+  - `DATABASE_URL` (expanded from the DB variables)
+  - `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`
 
 Example file: `.env.example`
 

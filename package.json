@@ -17,6 +17,7 @@
     "test:e2e:web:smoke": "pnpm -C apps/e2e test:smoke",
     "test:e2e:web:regression": "pnpm -C apps/e2e test:regression",
     "build": "pnpm -r --filter \"./apps/*\" --if-present build",
+    "run:prod": "docker-compose up --build",
     "securityCheck": "pnpm audit --audit-level high",
     "eslintCheck": "eslint '{apps,packages}/**/*.{ts,tsx}'",
     "prettierCheck": "prettier --check '{apps,packages}/**/*.{ts,tsx,js,json,md,css,scss}'",
