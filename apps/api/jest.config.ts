@@ -15,7 +15,7 @@ export class JestConfig implements Config {
     '<rootDir>/!**/(index|main).ts',
     '<rootDir>/!**/test/**',
   ];
-  coverageDirectory = '<rootDir>/../../../coverage/api/unit';
+  coverageDirectory = '<rootDir>/coverage/api/unit';
   coverageReporters: Config['coverageReporters'] = ['html-spa'];
   coverageThreshold = {
     global: { branches: 80, functions: 90, lines: 90, statements: 90 },

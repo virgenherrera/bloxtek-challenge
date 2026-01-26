@@ -12,7 +12,7 @@ import { JestConfig } from './jest.config';
 export class JestIntegrationConfig extends JestConfig implements Config {
   override collectCoverage = false;
   override rootDir = '.';
-  override coverageDirectory = '<rootDir>/../../coverage/api/integration';
+  override coverageDirectory = '<rootDir>/coverage/api/integration';
   override globalSetup = '<rootDir>/test/utils/integration.setup.ts';
   override testRegex = 'test/.*\\.integration-spec\\.ts$';
 }

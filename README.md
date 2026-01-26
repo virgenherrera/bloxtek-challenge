@@ -60,6 +60,13 @@ pnpm dev:web
 ## Docker (production)
 
 Ensure Docker is running. The production compose flow runs Prisma migrations before the API starts.
+Images are expected to be built ahead of time.
+
+Build production images (one-time or when you change code):
+
+```bash
+pnpm run build:prod
+```
 
 ```bash
 pnpm run run:prod
@@ -91,7 +98,8 @@ docker compose -f docker-compose.ci.yml down --remove-orphans
 Run Playwright against production containers:
 
 ```bash
-docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit
+docker compose -f docker-compose.e2e.yml up -d --no-build db api-migrate api web
+E2E_TARGET=docker pnpm -C apps/e2e test
 docker compose -f docker-compose.e2e.yml down --remove-orphans
 ```
 
